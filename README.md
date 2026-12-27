@@ -12,7 +12,8 @@ Black-and-white speaker cutout, word-timed captions, one three.js scene per sent
 ## Second reel: `bond/`
 
 Eight scenes about what one companion owes another. The source clip has no speaker on screen, so two plain stones (green and gold) take that place.
-Status: voice separated from the music bed, words timed, pauses cut, scenes and stills done (`bond/stills/`). Waiting for approval of the stills. Sound effects and the full render are not built yet.
+Status: done. Rendered, mixed, checked and exported (1080x1920, 40 s, 30 fps, no music). The MP4 and the source clip are not in git.
+`bond/export.sh` renders the frames, then `bash work/finish.sh` (from `bond/`) builds the sound and encodes.
 Run the `bond/work/` scripts from `bond/` in this order: `voice.py`, `align.py`, `fa.py`, `edl.py`. `voice.py` needs `UVR-MDX-NET-Voc_FT.onnx` in `models/`, and `bond/reel` is served on port 8124.
 
 ## Layout

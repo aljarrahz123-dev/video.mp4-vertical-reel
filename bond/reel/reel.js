@@ -63,7 +63,7 @@ mk({sunDir:[-4,6.5,7],build(sc,e){sc.background=new THREE.Color('#d9cdb9');add(s
  add(e.h,rbox(.2,.38,.05,.01),mat(P.ink),-.16,.19,.3);add(e.h,rbox(.2,.2,.05,.01),glow('#ffe7b0',1),.2,.42,.3).castShadow=false;add(e.h,rbox(.13,.32,.13,.01),mat('#7a3f22'),.28,1.12,-.05)
 },up(t,e){const k=seg(t,T(1,0)+.05,1.25),y=lerp(-1.25,-.08,back(k)*.98+.02*oe(k));e.g.position.y=y;const d1=t-T(1,3)-.12,d2=t-T(1,4)-.12;const dip=(d,s)=>d<=0?0:s*Math.exp(-5*d)*Math.sin(16*d);
  const base=Math.atan2(y+PH-(PH-.08),1.64),str=(1-oe(k))*.02*Math.sin(t*31);e.K.rotation.z=Math.max(-.62,base)+str;const p=-Math.abs(dip(d1,.05)+dip(d2,.05));e.K.position.y=PH-.08+p;e.y.scale.y=e.g.scale.y=1+p*.8;e.y.rotation.z=lerp(.09,0,oe(k))+str;
- const fall=(o,x,t0)=>{const q=seg(t,t0-.3,.42);o.visible=q>0;o.position.set(x,.2+4*(1-q*q),0)};fall(e.m,1.62,T(1,3));fall(e.h,.0,T(1,4))}});
+ const fall=(o,x,t0)=>{const q=seg(t,t0-.45,.57);o.visible=q>0;o.position.set(x,.2+7.5*(1-q*q),0)};fall(e.m,1.62,T(1,3));fall(e.h,.0,T(1,4))}});
 // 2 — sincere advice: the needle finds true
 mk({parapet:P.deep,ink:'#f3ead9',hi:'#5fe0a4',bounce:'#4d7c66',sunDir:[-3.5,6,7],build(sc,e){sc.background=new THREE.Color('#0a2a20');add(sc,rbox(12,12,.4,.02),mat('#11503a'),0,2,-3);pegs(sc,e);
  const C=e.C=nw();sc.add(C);C.position.set(0,2.75,-2.3);const d=add(C,new THREE.CylinderGeometry(1.12,1.12,.16,96),mat('#efe7d8'),0,0,0);d.rotation.x=Math.PI/2;add(C,new THREE.TorusGeometry(1.12,.075,24,128),mat(P.gold,{roughness:.35}),0,0,.05);
