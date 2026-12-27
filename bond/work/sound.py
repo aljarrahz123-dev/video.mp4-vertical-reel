@@ -52,7 +52,7 @@ def rain(d):
         p=int(rng.random()*(len(x)-900));x[p:p+800]+=bp(nz(1),2000,8000)[:800]*np.exp(-np.arange(800)/90)*2.2*rng.random()
     f=int(.22*SR);x[:f]*=np.linspace(0,1,f);x[-f:]*=np.linspace(1,0,f);return norm(x)
 put(air(2.6,250,1500),T(3,0)-.2,.13)
-a0,a1,b0=T(3,3)-.25,T(3,4)+.2,T(3,6)-.22;put(rain(a1-a0),a0,.15,0,.1);put(thud(42,1.1,.12),a0+.12,.42,0,.6);put(rain(T(4,0)-.35-b0),b0,.08,0,.1);put(thud(38,1.0,.12),b0+.02,.26,0,.4)
+a0,a1,b0=T(3,3)-.25,T(3,4)+.2,T(3,6)-.22;put(rain(a1-a0),a0,.15,0,.1);put(thud(42,1.1,.12),a0+.12,.42,0,.6);put(rain(T(4,0)-.35-b0),b0,.12,0,.1);put(thud(38,1.0,.12),b0+.02,.26,0,.4)
 for i in range(4):put(tick(2900+rng.random()*900),T(3,4)+.45+i*.19,.07,.5-i*.2,.5)
 # 4 two trees, same sound on each side
 for w,p in((1,-.55),(4,.55)):
@@ -81,7 +81,7 @@ put(x/np.abs(x).max(),T(7,6)+.1,.055,.4,.6)
 for i in range(7):put(thud(130,.12,.5),T(7,6)+1.0+i*.42,.075/(1+i*.2),-.05,.3)
 ir=nz(1.3)*np.exp(-ln(1.3)*5.5);ir=np.stack([bp(ir,200,5000),bp(rng.permutation(ir[:1])*0+nz(1.3)*np.exp(-ln(1.3)*5.5),200,5000)],1);ir/=np.sqrt((ir**2).sum(0))
 fx+=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)
-lv=np.sqrt(fftconvolve(vo**2,np.ones(int(.12*SR))/int(.12*SR),'same').clip(0));lv=fftconvolve(np.minimum(1,lv/np.percentile(lv,70)),np.hanning(int(.16*SR))/np.hanning(int(.16*SR)).sum(),'same');fx*=(1-.45*lv)[:,None]  # effects dip under the voice
+lv=np.sqrt(fftconvolve(vo**2,np.ones(int(.12*SR))/int(.12*SR),'same').clip(0));lv=fftconvolve(np.minimum(1,lv/np.percentile(lv,70)),np.hanning(int(.16*SR))/np.hanning(int(.16*SR)).sum(),'same');fx*=(1-.2*lv)[:,None]  # effects dip under the voice
 fade=np.ones(N);k=int(.6*SR);fade[-k:]=np.linspace(1,0,k)
 rms=np.sqrt((vo[vo!=0]**2).mean());sf.write('work/vo.wav',vo/rms*.1,SR,subtype='FLOAT');sf.write('work/fx.wav',fx*.36*fade[:,None],SR,subtype='FLOAT')
 subprocess.run("""ffmpeg -v error -y -i work/vo.wav -i work/fx.wav -filter_complex "[0]acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.6,aformat=channel_layouts=stereo[v];[v][1]amix=inputs=2:normalize=0,atrim=0:40[m]" -map "[m]" -ar 48000 -c:a pcm_f32le work/premix.wav""",shell=True,check=True)
