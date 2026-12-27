@@ -21,3 +21,13 @@ reel/cut
 reel/d
 reel/full
 out/
+# second reel
+bond/models
+bond/work/*
+!bond/work/*.py
+!bond/work/words.json
+!bond/work/edl.json
+bond/reel/node_modules
+bond/reel/full
+bond/reel/src
+reel/u0
