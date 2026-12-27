@@ -153,7 +153,7 @@ const cam=new THREE.PerspectiveCamera(30,Wd/Ht,.1,120);
 const hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
 function srcTime(t){const s=edl.segs;for(let i=0;i<s.length;i++){const e=s[i].t+s[i].b-s[i].a;if(t<e||i==s.length-1)return[Math.min(s[i].b+Math.max(0,t-e),s[i].a+Math.max(0,t-s[i].t)),i]}}
 const starts=S.map((w,i)=>i?w[0].a-.1:-1);
-const BAD=[[8.110,8.650],[18.950,19.317],[21.050,21.550],[28.650,29.717],[33.350,33.817],[45.017,46.683]]; // blur transitions in the source clip
+const BAD=[[8.110,8.650],[18.680,19.317],[21.050,21.550],[28.650,29.717],[33.350,33.817],[45.017,46.683]]; // blur transitions in the source clip
 const sharp=(x,s)=>{for(const[a,b]of BAD)if(x>=a&&x<=b){const st=S[s][0].src,nx=S[s+1]?.[0].src??45.2;
  if(st>=a-.1)return b+.04;if(nx>=a&&nx<=b+.3)return a-.04;return x-a<b-x?a-.04:b+.04}return x};
 window.sceneAt=t=>{let s=0;starts.forEach((a,i)=>{if(t>=a)s=i});return s};

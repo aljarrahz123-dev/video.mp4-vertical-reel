@@ -5,9 +5,9 @@ Black-and-white speaker cutout, word-timed captions, one three.js scene per sent
 
 ## Status
 
-- Done: transcript, word timing, pause-free edit list, cutout, seven scenes, desk shot, stills (`stills/`, start with `00_overview.jpg`)
-- Waiting: approval of the stills
-- Not built yet: full frame render, desk push-in frames, sound effects, final mix and export
+- Done: the reel is rendered, mixed, checked and exported (1080x1920, 40 s, 30 fps, no music)
+- The MP4, the source clip and the cutouts are not in git
+- `export.sh` lists every export step in order. The steps were run one by one, never as a single script. `work/finish.sh` does the final assembly and encode
 
 ## Layout
 
