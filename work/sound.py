@@ -5,8 +5,11 @@ SR=48000;N=40*SR;rng=np.random.default_rng(3)
 e=json.load(open('reel/edl.json'));T=lambda s,i:[w for w in e['words'] if w['s']==s][i]['a']
 subprocess.run('ffmpeg -v error -y -i src/video.mp4 -ac 1 -ar 48000 -af highpass=f=75,afftdn=nr=8:nf=-42 work/v48.wav',shell=True,check=True)
 a,_=sf.read('work/v48.wav');vo=np.zeros(N);F=int(.008*SR);r=np.sin(np.linspace(0,np.pi/2,F))**2
+PRE={2.162:.112,33.812:.05}  # lead-in restored into the pause: keeps the opening consonant without moving the picture
+e['segs'][0].update(a=e['segs'][0]['a']+.07,b=e['segs'][0]['b'],t=0)  # first two words 70 ms early, making room for the next consonant
 for s in e['segs']:
-    i,j=int(s['a']*SR),int(s['b']*SR);x=a[max(0,i-F//2):j+F//2].copy();x[:F]*=r;x[-F:]*=r[::-1];p=max(0,int(s['t']*SR)-F//2);n=min(len(x),N-p);vo[p:p+n]+=x[:n]
+    pre=PRE.get(s['a'],0);i,j=int((s['a']-pre)*SR),int(s['b']*SR);x=a[max(0,i-F//2):j+F//2].copy();x[:F]*=r;x[-F:]*=r[::-1];p=max(0,int((s['t']-pre)*SR)-F//2);n=min(len(x),N-p)
+    vo[p:p+n]+=x[:n]
 fx=np.zeros((N,2));wet=np.zeros((N,2))
 def bp(x,lo,hi,o=2):return sosfilt(butter(o,[lo,hi],'band',fs=SR,output='sos'),x)
 def put(x,t,g=1,pan=0,rv=.25):
