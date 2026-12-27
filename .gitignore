@@ -25,6 +25,7 @@ out/
 bond/models
 bond/work/*
 !bond/work/*.py
+!bond/work/*.sh
 !bond/work/words.json
 !bond/work/edl.json
 bond/reel/node_modules
