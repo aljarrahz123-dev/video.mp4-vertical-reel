@@ -1,0 +1,22 @@
+# secrets
+.env*
+*.pem
+*.key
+# installed packages, downloaded models
+node_modules/
+__pycache__/
+models/
+# original footage and anything regenerated from it (this repo is public)
+src/
+*.mp4
+*.mov
+*.wav
+work/*
+!work/*.py
+!work/*.sh
+!work/words.json
+!work/edl.json
+!work/db.npy
+reel/cut
+reel/d
+out/

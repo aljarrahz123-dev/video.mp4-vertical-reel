@@ -1,1 +1,32 @@
 # video.mp4-vertical-reel
+
+A 40-second 1080x1920 Arabic reel cut from a longer clip. One idea: a deal that takes under ten seconds.
+Black-and-white speaker cutout, word-timed captions, one three.js scene per sentence, and an opening push-in from a desk.
+
+## Status
+
+- Done: transcript, word timing, pause-free edit list, cutout, seven scenes, desk shot, stills (`stills/`, start with `00_overview.jpg`)
+- Waiting: approval of the stills
+- Not built yet: full frame render, desk push-in frames, sound effects, final mix and export
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `reel/reel.js` | The seven scenes, captions and renderer. `renderAt(t, samples)` draws any moment |
+| `reel/shot.js` | Saves frames: `node shot.js <dir> <samples> <seconds>...` |
+| `reel/ui.html`, `ui.js` | The editing screen shown on the monitor |
+| `reel/desk.py` | Blender desk: `python3 desk.py -- <ui.png> <out.png> <push 0-1> <samples> <percent>` |
+| `work/fa.py` | Aligns each word to the audio, writes `words.json` (needs `align.py` run first) |
+| `work/edl.py` | Removes pauses, writes `edl.json`. The reel uses `edl.py .24` |
+| `work/matte.py` | Cuts out the speaker, 30 fps |
+
+## Run it
+
+The original clip, models and packages are not in git. Put the clip at `src/video.mp4`, then:
+
+    ./setup.sh
+    cd reel && python3 -m http.server 8123 &
+    cd reel && NODE_PATH=$(npm root -g) node shot.js ../work/test 8 5.9
+
+`shot.js` and `ui.js` need Playwright with Chromium. Run the `work/` scripts from the repository root.
