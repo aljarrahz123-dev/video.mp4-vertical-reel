@@ -1,6 +1,10 @@
 import bpy,math,sys,random
 from mathutils import Vector
-A=sys.argv[sys.argv.index('--')+1:];ui,out,k,spp=A[0],A[1],float(A[2]),int(A[3])
+# still:     desk.py -- <ui.png> <out.png> <push 0-1> <samples> <percent>
+# animation: desk.py -- <ui dir> <out dir> anim <samples> <percent> <frames> ; resumable, also writes screen corners
+import os,json
+A=sys.argv[sys.argv.index('--')+1:];anim=A[2]=='anim';ui,out,k,spp=A[0],A[1],(0 if anim else float(A[2])),int(A[3])
+if anim:uid,outd=ui,out;ui=uid+'/00000.jpg';os.makedirs(outd,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;random.seed(4)
 def M(n,c,r=.5,m=0,**k):
     x=bpy.data.materials.new(n);x.use_nodes=True;b=next(q for q in x.node_tree.nodes if q.type=='BSDF_PRINCIPLED');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=m
@@ -99,4 +103,21 @@ p0,p1=Vector((.2,-1.38,.66)),Vector((0,.1085-dend,vz));t0,t1=Vector((-.005,.11,.
 P=p0.lerp(p1,k);Tt=t0.lerp(t1,min(1,k*1.15));cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);S.collection.objects.link(cam);S.camera=cam
 cam.location=P;cam.rotation_euler=(Tt-P).to_track_quat('-Z','Y').to_euler();cd.sensor_fit='VERTICAL';cd.sensor_height=36;cd.lens=f;cd.clip_start=.01;cd.dof.use_dof=True;cd.dof.focus_distance=(Tt-P).length;cd.dof.aperture_fstop=2.2
 r=S.render;r.resolution_percentage=int(A[4]) if len(A)>4 else 100;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.04;S.cycles.use_auto_tile=False;r.engine='CYCLES';S.cycles.samples=spp;S.cycles.use_denoising=True;S.cycles.denoiser='OPENIMAGEDENOISE';S.cycles.max_bounces=4;r.resolution_x,r.resolution_y=1080,1920
-S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.45;r.filepath=out;r.image_settings.file_format='PNG';bpy.ops.render.render(write_still=True)
+S.view_settings.view_transform='AgX';S.view_settings.look='AgX - Medium High Contrast';S.view_settings.exposure=.45;r.filepath=out;r.image_settings.file_format='PNG';
+if not anim:bpy.ops.render.render(write_still=True)
+else:
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    r.use_persistent_data=True;S.cycles.seed=1;n=int(A[5]);Q={}
+    ease=lambda x:x*x*x*(x*(6*x-15)+10)
+    def pose(i):
+        t=i/30;x=max(0,min(1,(t-.7)/((n-1)/30-.7)));k=ease(x)*.985+.015*i/(n-1);D0,D1=1.5,dend;k=(D0-D0*(D1/D0)**k)/(D0-D1) # geometric, so the zoom feels even
+        P=p0.lerp(p1,k);q=t0.lerp(t1,min(1,k*1.15))
+        cam.location=P;cam.rotation_euler=(q-P).to_track_quat('-Z','Y').to_euler();cd.dof.focus_distance=(q-P).length;cd.dof.aperture_fstop=2.2+6*k;bpy.context.view_layer.update()
+    vw=731/3840*W
+    for i in range(n):
+        pose(i);Q[i]=[[c.x*1080,(1-c.y)*1920] for c in(w2c(S,cam,Vector((x,.1085,z))) for x,z in((-vw/2-.5/3840*W,vz+vh/2),(vw/2-.5/3840*W,vz+vh/2),(vw/2-.5/3840*W,vz-vh/2),(-vw/2-.5/3840*W,vz-vh/2)))]
+    json.dump(Q,open(outd+'/quads.json','w'))
+    for i in ([int(x) for x in A[6].split(',')] if len(A)>6 else sorted(range(n),key=lambda i:(i%8,i))):
+        f=f'{outd}/{i:05d}.png'
+        if os.path.exists(f):continue
+        pose(i);r.resolution_percentage=int(A[4]) if i<24 else int(int(A[4])*.75);im.image.filepath=f'{uid}/{i:05d}.jpg';im.image.reload();r.filepath=f;bpy.ops.render.render(write_still=True)

@@ -115,7 +115,7 @@ mk({camY:2.2,sunDir:[4.5,6,7],build(sc,e){sc.background=new THREE.Color(P.plaste
  const pan=(x)=>{const g=nw();g.position.x=x;B.add(g);for(const a of[-.36,.36]){const r=add(g,new THREE.CylinderGeometry(.009,.009,.8,8),mat(P.ink),a/2,-.36,0);r.rotation.z=Math.atan2(a,.72)}add(g,new THREE.CylinderGeometry(.44,.36,.07,56),mat('#cdb98e',{roughness:.4}),0,-.74,0);return g};
  e.a=pan(-1.08);e.b=pan(1.08);const rk=new THREE.IcosahedronGeometry(.36,2),p=rk.attributes.position;for(let i=0;i<p.count;i++){const v=new V().fromBufferAttribute(p,i),k=1+.13*Math.sin(v.x*9+v.y*5)+.09*Math.sin(v.z*13+v.y*8);p.setXYZ(i,v.x*k*1.05,v.y*k*.85,v.z*k)}rk.computeVertexNormals();
  add(e.a,rk,mat('#8f8678',{flatShading:true}),0,-.41,0);e.tile=add(e.b,rbox(.3,.3,.07,.02),mat(P.green,{roughness:.5}),0,-.55,0)
-},up(t,e){const drop=oe(seg(t,T(4,1),.5)),k=seg(t,T(4,7)-.1,1.6),sw=k<=0?0:1-Math.exp(-4.2*k)*Math.cos(k*9);const a=lerp(.2,-.2,sw);e.B.rotation.z=a;e.a.rotation.z=e.b.rotation.z=-a;e.tile.position.y=lerp(1.2,-.55,drop);e.tile.rotation.y=.5+t*.25}});
+},up(t,e){const drop=oe(seg(t,T(4,1),.5)),k=seg(t,T(4,7)-.1,1.6),sw=k<=0?0:1-Math.exp(-4.2*k)*Math.cos(k*9);const a=lerp(.2,-.2,sw);e.B.rotation.z=a;e.a.rotation.z=e.b.rotation.z=-a;e.tile.position.y=lerp(2.6,-.55,drop);e.tile.rotation.y=.5+t*.25}});
 // 5 — an endless garden
 mk({camY:2.95,sp:{x:0,s:.92},sunDir:[-5,6,4],domeC:'#cfe6ff',build(sc,e){sc.background=skyTex('#3f93d2','#b7dcef','#fff3d6');sc.fog=new THREE.Fog('#f5efdc',14,46);
  const G=e.G=nw();sc.add(G);add(sc,box(60,3,90),mat('#3f8f55'),0,-.2,-46);
@@ -153,10 +153,12 @@ const cam=new THREE.PerspectiveCamera(30,Wd/Ht,.1,120);
 const hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
 function srcTime(t){const s=edl.segs;for(let i=0;i<s.length;i++){const e=s[i].t+s[i].b-s[i].a;if(t<e||i==s.length-1)return[Math.min(s[i].b+Math.max(0,t-e),s[i].a+Math.max(0,t-s[i].t)),i]}}
 const starts=S.map((w,i)=>i?w[0].a-.1:-1);
-const BAD=[[8.1,8.63],[18.9,19.26],[21.03,21.56],[28.63,29.7],[32.2,32.26],[33.33,33.83],[45.03,46]];
-const sharp=x=>{for(const[a,b]of BAD)if(x>=a&&x<=b)return b>45.5||x-a<b-x?a-.034:b+.034;return x};
+const BAD=[[8.110,8.650],[18.950,19.317],[21.050,21.550],[28.650,29.717],[33.350,33.817],[45.017,46.683]]; // blur transitions in the source clip
+const sharp=(x,s)=>{for(const[a,b]of BAD)if(x>=a&&x<=b){const st=S[s][0].src,nx=S[s+1]?.[0].src??45.2;
+ if(st>=a-.1)return b+.04;if(nx>=a&&nx<=b+.3)return a-.04;return x-a<b-x?a-.04:b+.04}return x};
 window.sceneAt=t=>{let s=0;starts.forEach((a,i)=>{if(t>=a)s=i});return s};
-window.renderAt=async(t,N=8,cap=true)=>{const s=sceneAt(t),e=scenes[s];const[st,si]=srcTime(t);const f=String(Math.min(1364,Math.round(sharp(st)*30))).padStart(5,'0');
+window.frameAt=t=>Math.min(1364,Math.round(sharp(srcTime(t)[0],sceneAt(t))*30));
+window.renderAt=async(t,N=8,cap=true)=>{const s=sceneAt(t),e=scenes[s];const[st,si]=srcTime(t);const f=String(Math.min(1364,Math.round(sharp(st,s)*30))).padStart(5,'0');
  const img=new Image();img.src=`cut/${f}.png`;await img.decode();const punch=si%2?1.035:1;setSpeaker(img,e.bottom,e.sp.x,e.sp.s*punch);e.sc.add(speaker);speaker.position.y-=io(seg(t,38.45,.65))*3.2*e.sp.s;e.up(t,e);
  const loc=t-Math.max(0,starts[s]),push=1-.03*oe(cl(loc/.8))-.004*loc,D=11*(1.03)*push;
  // lens-shift camera: horizon at camY, frame spans y −1.6…3.6 at z=0
