@@ -54,12 +54,9 @@ for i in range(4):   # zero crossings of cos(3.35x+.2)
 put(air(2.6,300,1700),T(2,0)-.45,.12);put(ring(396,2.6),T(2,0)-.02,.1,0,.8);put(ring(594,2.6),T(2,0)+.1,.06,0,.8)
 for i in range(26):
     t0=T(2,2)+.1+i*.062;t=ln(.06);put(norm(bp(nz(.06),350,1900)*np.sin(np.pi*t/.06)**2),t0,.13*np.sin(np.pi*(i+1)/27),-.7+i*.035,.15)
-# souls: small glass notes spreading outwards, then sparks rising after the last word
-sc=[523.25,587.33,659.25,783.99,880,1046.5,1174.66]
-for i in range(22):put(ring(sc[int(rng.random()*7)],.9),T(3,0)+.1+i*.085,.05,rng.random()*1.4-.7,.6)
+# souls: no bells, only quiet night air that fades out with the picture
 put(whoosh(1.4,.5,400,2800),T(3,4)+.05,.08)
-for i in range(30):put(ring(sc[int(rng.random()*7)]*2,.8),T(3,4)+.55+i*.105+rng.random()*.05,.045*(1-i/42),rng.random()*1.6-.8,.8)
-put(ring(261.6,3.2),15.25,.11,0,.9);put(ring(392,3.0),15.35,.07,0,.9)
+put(air(6.8,220,1100),T(3,0),.1)
 ir=nz(1.3)*np.exp(-ln(1.3)*5.5);ir=np.stack([bp(ir,200,5000),bp(rng.permutation(ir[:1])*0+nz(1.3)*np.exp(-ln(1.3)*5.5),200,5000)],1);ir/=np.sqrt((ir**2).sum(0))
 fx+=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)
 lv=np.sqrt(fftconvolve(vo**2,np.ones(int(.12*SR))/int(.12*SR),'same').clip(0));lv=fftconvolve(np.minimum(1,lv/np.percentile(lv[lv>.02],50)),np.hanning(int(.16*SR))/np.hanning(int(.16*SR)).sum(),'same');fx*=(1-.2*lv)[:,None]

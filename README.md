@@ -18,7 +18,7 @@ Run the `bond/work/` scripts from `bond/` in this order: `voice.py`, `align.py`,
 
 ## Third reel: `r3/`
 
-An 18-second reel of four lines of poetry (credited on screen as in the source: مجيد, @M24.J6). The recitation is kept whole, with only the app sound at the end removed.
+An 18-second reel of four lines of poetry. The recitation is kept whole, with only the app sound at the end removed.
 Status: done. Rendered, mixed, checked and exported (1080x1920, 18 s, 30 fps, no added music). The MP4 and the source clip are not in git.
 `r3/export.sh` renders the frames, then `bash work/finish.sh` (from `r3/`) builds the sound and encodes.
 
