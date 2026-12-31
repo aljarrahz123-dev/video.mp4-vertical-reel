@@ -46,7 +46,7 @@ for c in range(6):
 put(x,2.85,.045,.5,.4)
 # longing: the lamp swings; one heartbeat a second, matching the arches
 s1=T(1,0)-.4
-for i in range(4):put(thud(48,.3,.03),s1+i,.34);put(thud(44,.3,.03),s1+i+.24,.22)
+for i in range(4):put(thud(48,.3,.03),s1+i,.22);put(thud(44,.3,.03),s1+i+.24,.14)
 for i in range(4):   # zero crossings of cos(3.35x+.2)
     c=(np.pi/2-.2+i*np.pi)/3.35
     if s1+c<T(2,0)-.5:put(whoosh(.5,.5,200,1200),s1+c-.25,.11,(-1)**i*-.2);put(creak(.22),s1+c+.35,.05,(-1)**i*-.45)
@@ -65,6 +65,6 @@ fx+=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)
 lv=np.sqrt(fftconvolve(vo**2,np.ones(int(.12*SR))/int(.12*SR),'same').clip(0));lv=fftconvolve(np.minimum(1,lv/np.percentile(lv[lv>.02],50)),np.hanning(int(.16*SR))/np.hanning(int(.16*SR)).sum(),'same');fx*=(1-.2*lv)[:,None]
 fade=np.ones(N);k=int(.8*SR);fade[-k:]=np.linspace(1,0,k);r=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
 fx=fx*.55*fade[:,None]
-sf.write('work/pre.wav',vs*.84+fx,SR,subtype='FLOAT')   # -1.5 dB on the voice leaves headroom; no compression
+sf.write('work/pre.wav',(vs*.84+fx)*1.27,SR,subtype='FLOAT')   # level matched to the other reels; no compression
 subprocess.run('ffmpeg -v error -y -i work/pre.wav -af alimiter=limit=0.85:level=disabled:attack=2:release=60 -ar 48000 -c:a pcm_s24le work/mix.wav',shell=True,check=True)
 for s in range(4):q=slice(int((T(s,0) if s else 0)*SR),int((T(s+1,0) if s<3 else 18)*SR));print(s,'voice',round(r(vs[q]*.84),1),'fx',round(r(fx[q]),1))
