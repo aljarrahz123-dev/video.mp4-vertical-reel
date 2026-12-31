@@ -1,0 +1,4 @@
+// node ui.js <out dir> <reel frames dir (served path)> <from> <to> : one editing-screen image per reel frame (30 fps)
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,out,src,a,b]=process.argv;fs.mkdirSync(out,{recursive:true});const br=await chromium.launch(),p=await br.newPage({viewport:{width:3840,height:2160}});
+await p.goto(`http://localhost:8125/ui.html?t=0&f=${src}/00000.jpg`);await p.waitForFunction('window.ready',null,{timeout:40000});
+for(let i=+a;i<+b;i++){await p.evaluate(async([f,t])=>{const v=document.getElementById('v');v.src=f;await v.decode();const h=document.getElementById('tl').lastElementChild;h.style.left=(190+t*196)+'px'},[`${src}/${String(i).padStart(5,'0')}.jpg`,i/30]);await p.screenshot({path:`${out}/${String(i).padStart(5,'0')}.jpg`,type:'jpeg',quality:96})}await br.close()})()

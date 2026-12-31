@@ -32,3 +32,14 @@ bond/reel/node_modules
 bond/reel/full
 bond/reel/src
 reel/u0
+# third reel
+r3/models
+r3/work/*
+!r3/work/*.py
+!r3/work/*.sh
+!r3/work/words.json
+!r3/work/edl.json
+r3/reel/node_modules
+r3/reel/full
+r3/reel/src
+r3/reel/u0
