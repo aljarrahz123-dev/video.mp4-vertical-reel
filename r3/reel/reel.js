@@ -59,6 +59,8 @@ mk({camY:2.3,sunDir:[-4.5,6.5,7],build(sc,e){e.sky=skyC();sc.background=e.sky.t;
  for(let j=0;j<5;j++)add(sc,new THREE.SphereGeometry(7,64,32),mat(j%2?'#2f7d50':'#1f6b43',{bumpScale:0}),(j-2)*5,-6.15+(j%2)*.35,-22-j*2);
  e.sn=add(sc,new THREE.SphereGeometry(.62,48,32),glow('#ffd879',1.1),0,0,-18);e.mn=nw();sc.add(e.mn);const m=add(e.mn,new THREE.SphereGeometry(.5,48,32),glow('#f4efdc',1),0,0,0);m.castShadow=e.sn.castShadow=false;
  e.st=[];for(let i=0;i<60;i++){const s=add(sc,new THREE.SphereGeometry(.028+.03*rnd(i),8,8),new THREE.MeshBasicMaterial({color:'#fff',transparent:true}),(rnd(i+90)-.5)*7.5,1.6+rnd(i+200)*5,-19);s.castShadow=false;e.st.push(s)}
+ // push sun, moon and stars back behind the hills, keeping their size and place as seen by the camera
+ const far=nw(),K=1.55;sc.add(far);far.scale.setScalar(K);far.position.set(0,2.3*(1-K),11.2*(1-K));far.add(e.sn,e.mn,...e.st);
  e.l=lamp(sc);e.l.F.scale.setScalar(1.45);e.l.F.position.set(0,.25,-.55)
 },up(t,e){const[a,b,c,sun,dom,n]=ramp([[0,'#2f7fc4','#9fd0ee','#fdf1d6',3.1,1.5,0],[1.75,'#2f7fc4','#9fd0ee','#fdf1d6',3.0,1.5,0],[2.45,'#3a4f86','#d98a5c','#f6c27a',1.7,1.1,.15],[2.95,'#0b1730','#1c2d52','#3a4a70',.35,.6,1],[3.75,'#0b1730','#1c2d52','#3a4a70',.35,.6,1],[4.25,'#46639c','#e6a57e','#ffe0a8',1.7,1.1,.1],[4.8,'#2f7fc4','#9fd0ee','#fdf1d6',3.1,1.5,0]],t);
  e.sky.set(a,b,c);e.sun.intensity=sun;e.dome.intensity=dom;const arc=(o,k)=>{o.position.set(lerp(2.3,-2.3,k),.9+3.1*Math.sin(Math.PI*cl(k,-.2,1.2)),-18);o.visible=k>-.15&&k<1.15};
