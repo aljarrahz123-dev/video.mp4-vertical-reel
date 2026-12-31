@@ -105,10 +105,13 @@ const groups=[[4,3],[2,2,2],[3,3],[3,2]];
 const disp={'0:4':'حبٌّ','1:1':'اشتياقٌ','1:5':'يسكنِ','2:0':'صلّى','3:4':'الألسنِ'};
 const caps=[];S.forEach((ws,s)=>{let i=0;let gs=groups[s];let n=gs.reduce((a,b)=>a+b,0);if(n!==ws.length)console.log('CAPTION GROUP MISMATCH',s,n,ws.length);for(const g of gs){caps.push({s,ws:ws.slice(i,i+g).map((w,k)=>({t:w.a,x:disp[s+':'+(i+k)]||w.w}))});i+=g}});
 const END=15.3;caps.forEach((c,i)=>{c.a=c.ws[0].t-.05;c.b=caps[i+1]?caps[i+1].ws[0].t-.05:END});
+// a fading word is drawn solid first, then faded as one piece, so joined letters show no seams
+const wc=document.createElement('canvas');wc.width=1080;wc.height=1920;const wx=wc.getContext('2d');
+function word(x,X,Y){if(cx.globalAlpha>.999)return cx.fillText(x,X,Y);wx.clearRect(0,0,1080,1920);wx.font=cx.font;wx.direction='rtl';wx.textAlign='right';wx.fillStyle=cx.fillStyle;wx.fillText(x,X,Y);cx.drawImage(wc,0,0)}
 function caption(t,e,s){cx.save();if(t>=END){const k=oe(seg(t,END,.45)),k2=oe(seg(t,END+.15,.45));cx.textAlign='center';cx.fillStyle=e.ink;cx.direction='rtl';cx.font='800 88px Alex';cx.globalAlpha=k;cx.fillText('زيد الجراح',540,1520+(1-k)*26);cx.direction='ltr';cx.font='600 54px AlexL';cx.globalAlpha=k2*.9;cx.fillText('@Zaidaljarrah_',540,1626+(1-k2)*26);cx.restore();return}
  const c=caps.find(c=>t>=c.a&&t<c.b)||caps[0];if(c.s!==s){cx.restore();return}cx.direction='rtl';cx.textAlign='right';cx.textBaseline='alphabetic';
  let f=100;const set=()=>{cx.font=`800 ${f}px Alex`;return c.ws.map(w=>cx.measureText(w.x).width)};let w=set();const sp=()=>f*.27;const tot=()=>w.reduce((a,b)=>a+b,0)+sp()*(w.length-1);while(tot()>920){f-=2;w=set()}
- let x=540+tot()/2;const now=c.ws.filter(q=>t>=q.t-.03).length-1,fo=c.b===END?1-seg(t,END-.25,.25):1;c.ws.forEach((q,i)=>{const k=oe(seg(t,q.t-.05,.22));if(t>=q.t-.05){cx.globalAlpha=k*fo;cx.fillStyle=i==now?e.hi:e.ink;cx.fillText(q.x,x,1534+(1-k)*26)}x-=w[i]+sp()});cx.restore()}
+ let x=540+tot()/2;const now=c.ws.filter(q=>t>=q.t-.03).length-1,fo=1-seg(t,c.b-(c.b===END?.25:.12),c.b===END?.25:.12);c.ws.forEach((q,i)=>{const k=oe(seg(t,q.t-.05,.22));if(t>=q.t-.05){cx.globalAlpha=k*fo;cx.fillStyle=i==now?e.hi:e.ink;word(q.x,x,1534+(1-k)*26)}x-=w[i]+sp()});cx.restore()}
 // ---------- accumulation renderer: jittered sun + sky dome = soft shadows, AO and AA
 const rt=new THREE.WebGLRenderTarget(Wd,Ht,{type:THREE.HalfFloatType}),acc=new THREE.WebGLRenderTarget(Wd,Ht,{type:THREE.FloatType,depthBuffer:false});
 const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -133,3 +136,7 @@ window.renderAt=async(t,N=8,cap=true)=>{const s=sceneAt(t),e=scenes[s];e.up(t,e)
   R.setRenderTarget(rt);R.clear();R.render(e.sc,cam);quad.material=addM;addM.uniforms.w.value=1/N;R.autoClear=false;R.setRenderTarget(acc);R.render(qs,qc);R.autoClear=true}
  quad.material=finM;finM.uniforms.s.value=(Math.round(t*30)%97)*.37;R.setRenderTarget(null);R.render(qs,qc);cx.drawImage(R.domElement,0,0);if(cap)caption(t,e,s);return s};
 window.info={starts,T:S.map(w=>w.map(x=>x.a))};window.ready=true;
+
+// ---------- captions alone, transparent, for the path-traced pictures (real/)
+window.captionAt=t=>{const c=caps.find(c=>t>=c.a&&t<c.b),s=t>=END?3:c?c.s:-1;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,1080,1920);
+ if(s>=0){const e=scenes[s],o={ink:e.ink,hi:e.hi};if(s!==2){e.ink='#fbf3e4';e.hi='#ffc65c';cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=22}caption(t,e,s);Object.assign(e,o)}cx.restore();return document.getElementById('out').toDataURL('image/png')};

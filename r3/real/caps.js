@@ -1,0 +1,3 @@
+// node caps.js <dir>  -> one transparent PNG per frame (server on 8125)
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const d=process.argv[2];fs.mkdirSync(d,{recursive:true});const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8125/index.html');await p.waitForFunction('window.ready',null,{timeout:60000});for(let i=0;i<540;i++){const u=await p.evaluate(t=>captionAt(t),i/30);fs.writeFileSync(`${d}/${String(i).padStart(5,'0')}.png`,Buffer.from(u.split(',')[1],'base64'))}await br.close();console.log('caps done')})()

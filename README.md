@@ -22,6 +22,12 @@ An 18-second reel of four lines of poetry. The recitation is kept whole, with on
 Status: done. Rendered, mixed, checked and exported (1080x1920, 18 s, 30 fps, no added music). The MP4 and the source clip are not in git.
 `r3/export.sh` renders the frames, then `bash work/finish.sh` (from `r3/`) builds the sound and encodes.
 
+### Realistic version (`r3/real/`)
+
+The four scenes rebuilt in Blender Cycles (path traced, motion blur, soft dissolves). From `r3/`:
+`bash real/render.sh` (frames, resumable, takes hours), `node real/caps.js work/caps` (captions, page server on 8125),
+`python3 real/grade.py` (dissolves, captions, finishing into `work/full/`), then the desk steps of `export.sh` and `bash work/finish.sh`.
+
 ## Layout
 
 | Path | What it is |
