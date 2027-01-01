@@ -186,7 +186,7 @@ if SC==0:
     # room light: a sun patch from a side window that travels as the day passes, then moonlight, then morning
     day=lambda t:1-dusk(t)
     s=light('SUN',(0,0,5),1,(1,.8,.55),.012);key(s,'rotation_euler',lambda t:(lambda a:tuple(Vector((.62-.34*a,1,-.50+.10*a)).to_track_quat('-Z','Y').to_euler()))((t if t<3.3 else t-3.6)/2.4))
-    key(s.data,'energy',lambda t:3.7*day(t)+1.6*dusk(t)*(1-night(t))+.22*night(t));key(s.data,'color',lambda t:tuple(lerp(lerp(a,b,dusk(t)),c,night(t)) for a,b,c in zip((1,.84,.62),(1,.42,.16),(.5,.66,1))))
+    key(s.data,'energy',lambda t:(3.7*day(t)+1.6*dusk(t)*(1-night(t))+.22*night(t))*sm(abs(t-3.3)/.4));key(s.data,'color',lambda t:tuple(lerp(lerp(a,b,dusk(t)),c,night(t)) for a,b,c in zip((1,.84,.62),(1,.42,.16),(.5,.66,1))))  # beam is dark while it swings back
     gob=M('g',(0,0,0),1);G=empty((-3.1,-4.6,4.6))
     for x in(-1.2,-.4,.4,1.2):box((x,0,0),(.08,.05,7),gob,0,p=G)
     for z in(-2.2,-1.1,0,1.1,2.2):box((0,0,z),(2.5,.05,.08),gob,0,p=G)

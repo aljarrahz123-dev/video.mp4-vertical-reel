@@ -138,5 +138,5 @@ window.renderAt=async(t,N=8,cap=true)=>{const s=sceneAt(t),e=scenes[s];e.up(t,e)
 window.info={starts,T:S.map(w=>w.map(x=>x.a))};window.ready=true;
 
 // ---------- captions alone, transparent, for the path-traced pictures (real/)
-window.captionAt=t=>{const c=caps.find(c=>t>=c.a&&t<c.b),s=t>=END?3:c?c.s:-1;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,1080,1920);
- if(s>=0){const e=scenes[s],o={ink:e.ink,hi:e.hi};if(s!==2){e.ink='#fbf3e4';e.hi='#ffc65c';cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=22}caption(t,e,s);Object.assign(e,o)}cx.restore();return document.getElementById('out').toDataURL('image/png')};
+window.captionAt=(t,light)=>{const c=caps.find(c=>t>=c.a&&t<c.b),s=t>=END?3:c?c.s:-1;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,1080,1920);
+ if(s>=0){const e=scenes[s],o={ink:e.ink,hi:e.hi};if(!light){e.ink='#16140f';e.hi='#0d7a50'}else{e.ink='#fbf3e4';e.hi='#ffc65c';cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=22}caption(t,e,s);Object.assign(e,o)}cx.restore();return document.getElementById('out').toDataURL('image/png')};

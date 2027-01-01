@@ -8,13 +8,16 @@ END=[int(c*30) for c in C];D=11   # the dissolve ends on the cut, before the nex
 sm=lambda x:x*x*(3-2*x)
 def im(s,f):return np.asarray(Image.open(f'work/real/{s}/{f:05d}.png').convert('RGB').resize((1080,1920),Image.LANCZOS)).astype(np.float32)/255
 def frame(f):
-    s=max(i for i in range(4) if f>=END[i]);a=im(s,f)
+    s=max(i for i in range(4) if f>=END[i]);a=im(s,f);dk=float(s==2)   # dk: share of dark lettering, follows the dissolve
     if s<3 and f>=END[s+1]-D:
-        k=sm((f-(END[s+1]-D)+1)/(D+1));a=(a**2.2*(1-k)+im(s+1,f)**2.2*k)**(1/2.2)
+        k=sm((f-(END[s+1]-D)+1)/(D+1));dk=dk*(1-k)+(s+1==2)*k;a=(a**2.2*(1-k)+im(s+1,f)**2.2*k)**(1/2.2)
     lo=np.asarray(Image.fromarray((a[::4,::4]*255).astype('uint8')).filter(ImageFilter.GaussianBlur(9)).resize((1080,1920),Image.BICUBIC)).astype(np.float32)/255
     a=1-(1-a)*(1-.10*np.clip(lo-.45,0,1)*1.8)          # gentle bloom
     y,x=np.mgrid[-1:1:1920j,-1:1:1080j];a*=(1-.10*(x*x*.6+y*y*.5))[...,None]
-    c=np.asarray(Image.open(f'work/caps/{f:05d}.png')).astype(np.float32)/255;a=a*(1-c[...,3:])+c[...,:3]*c[...,3:]
+    b=a
+    for n,w in(('',1-dk),('d',dk)):
+        if w:c=np.asarray(Image.open(f'work/caps/{n}{f:05d}.png')).astype(np.float32)/255;b=b+w*c[...,3:]*(c[...,:3]-a)
+    a=b
     g=np.random.default_rng(f).normal(0,.0065,(1920,1080,1)).astype(np.float32);a=np.clip(a+g,0,1)
     Image.fromarray((a*255+.5).astype('uint8')).save(f'{OUT}/{f:05d}.jpg',quality=97,subsampling=0);return f
 if __name__=='__main__':
